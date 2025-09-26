@@ -1,0 +1,22 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+Person(owner, "Собственник/Жилец", "Пользуется мобильным приложением для управления доступом")
+Person(manager, "Менеджер УК", "Управляет правами доступа в здания и дворы")
+System_Boundary(propdev, "PropDevelopment") {
+    System(prop_backend, "Core Platform", "Backend системы PropDevelopment (обработка запросов и интеграция)")
+    System_Ext(mobile_app, "Мобильное приложение", "Обеспечивает доступ к функциям для собственников")
+    System_Ext(jku_services, "Сервисы ЖКУ", "Существующие сервисы управления домом")
+}
+
+System_Ext(smart_partner, "Партнерская платформа 'Умный дом'", "Сервис распознавания лиц и номеров")
+System_Ext(iot_devices, "Физические устройства", "Домофоны, камеры, шлагбаумы, IoT контроллеры")
+
+Rel(owner, mobile_app, "Пользуется")
+Rel(mobile_app, prop_backend, "Вызовы API для управления доступом")
+Rel(prop_backend, smart_partner, "Интеграция через защищённый API (REST/gRPC, OAuth2/JWT)")
+Rel(smart_partner, iot_devices, "Управление и контроль (biometric recognition, LPR)")
+Rel(manager, prop_backend, "Администрирует права/доступы жильцов")
+Rel_U(mobile_app, jku_services, "Получает информацию по ЖКУ")
+Rel_D(prop_backend, jku_services, "Интеграция с существующими сервисами")
+@enduml
